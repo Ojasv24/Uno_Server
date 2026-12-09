@@ -21,7 +21,11 @@ import (
 const defaultPort = "8000"
 
 func main() {
+	// HTTP_PLATFORM_PORT is set by Azure App Service; PORT is used when self-hosting.
 	port := os.Getenv("HTTP_PLATFORM_PORT")
+	if port == "" {
+		port = os.Getenv("PORT")
+	}
 	if port == "" {
 		port = defaultPort
 	}
@@ -65,6 +69,8 @@ func main() {
 	router.Handle("/", playground.Handler("GraphQL playground", "/graphql"))
 	router.Handle("/graphql", c.Handler(srv))
 
-	log.Printf("connect to http://localhost:%s/ for GraphQL playground", port)
-	log.Fatal(http.ListenAndServe(":"+port, router))
+	// HOST lets the server bind to one interface only (e.g. 127.0.0.1 behind a tunnel).
+	addr := os.Getenv("HOST") + ":" + port
+	log.Printf("listening on %s (GraphQL at /graphql)", addr)
+	log.Fatal(http.ListenAndServe(addr, router))
 }

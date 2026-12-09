@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"os"
 
 	"github.com/99designs/gqlgen/graphql/handler/transport"
 	"github.com/golang-jwt/jwt"
@@ -23,7 +24,13 @@ type User struct {
 	RoomId string
 }
 
-var jwtSecret = []byte("SecretYouShouldHide")
+// JWT_SECRET should be set in production; the fallback is only for local development.
+var jwtSecret = func() []byte {
+	if s := os.Getenv("JWT_SECRET"); s != "" {
+		return []byte(s)
+	}
+	return []byte("SecretYouShouldHide")
+}()
 
 func CreateUserToken(roomId string, userId string) string {
 	token := jwt.New(jwt.SigningMethodHS256)
